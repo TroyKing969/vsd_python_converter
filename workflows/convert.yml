@@ -1,0 +1,13 @@
+name: vsd2pdf
+on: [workflow_dispatch]
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libreoffice
+      - run: mkdir -p out && soffice --headless --convert-to pdf --outdir out in/*.vsd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf
+          path: out/
