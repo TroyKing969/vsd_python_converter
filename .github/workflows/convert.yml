@@ -1,0 +1,25 @@
+name: vsd2pdf
+
+on: [workflow_dispatch]
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LibreOffice
+        run: sudo apt-get update && sudo apt-get install -y libreoffice
+      - name: Convert vsd to pdf
+        run: |
+          mkdir -p out
+          shopt -s nullglob
+          files=(*.vsd)
+          if [ ${#files[@]} -eq 0 ]; then echo "No .vsd files found"; exit 1; fi
+          for f in "${files[@]}"; do
+            soffice --headless --convert-to pdf --outdir out "$f"
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf
+          path: out/
